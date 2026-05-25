@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>白木珈琲 — Shironoki Coffee</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Sans+JP:wght@300;400&family=Noto+Serif+JP:wght@200;300&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --white:      #FAFAF7;
+      --cream:      #F3EDE5;
+      --wood-pale:  #EAE0D3;
+      --wood:       #C8A882;
+      --wood-deep:  #9E7B56;
+      --ink:        #1B1B18;
+      --ink-mid:    #5C5C56;
+      --ink-faint:  #A8A8A0;
+      --gap:        2px;
+    }
+
+    html { scroll-behavior: smooth; font-size: 16px; }
+
+    body {
+      background: var(--white);
+      color: var(--ink);
+      font-family: 'Noto Sans JP', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ─────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 200;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 56px;
+      transition: background 0.5s, padding 0.4s, box-shadow 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(250,250,247,0.96);
+      padding: 18px 56px;
+      box-shadow: 0 1px 0 var(--wood-pale);
+      backdrop-filter: blur(8px);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+    .nav-brand-jp {
+      font-family: 'Noto Serif JP', serif;
+      font-weight: 300;
+      font-size: 20px;
+      letter-spacing: 0.08em;
+    }
+    .nav-brand-en {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 13px;
+      letter-spacing: 0.2em;
+      color: var(--ink-faint);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 44px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 10px;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--ink-mid);
+      transition: color 0.25s;
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -3px; left: 0;
+      width: 0; height: 1px;
+      background: var(--wood);
+      transition: width 0.3s ease;
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-links a:hover::after { width: 100%; }
+
+    /* ── HERO ────────────────────────────────────── */
+    .hero {
+      height: 100vh;
+      min-height: 700px;
+      display: grid;
+      grid-template-columns: 55% 45%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 120px 72px 80px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-tag {
+      font-size: 9px;
+      letter-spacing: 0.48em;
+      text-transform: uppercase;
+      color: var(--wood);
+      margin-bottom: 52px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .hero-tag::before {
+      content: '';
+      display: block;
+      width: 28px; height: 1px;
+      background: var(--wood);
+      flex-shrink: 0;
+    }
+
+    .hero-title {
+      font-family: 'Noto Serif JP', serif;
+      font-weight: 200;
+      font-size: clamp(44px, 5.5vw, 80px);
+      line-height: 1.15;
+      letter-spacing: 0.01em;
+      margin-bottom: 12px;
+    }
+    .hero-title-en {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-style: italic;
+      font-size: clamp(56px, 7vw, 104px);
+      line-height: 0.95;
+      color: var(--wood);
+      letter-spacing: -0.01em;
+      margin-bottom: 48px;
+      display: block;
+    }
+
+    .hero-desc {
+      font-size: 13px;
+      line-height: 2;
+      color: var(--ink-mid);
+      max-width: 340px;
+      margin-bottom: 64px;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 10px;
+      letter-spacing: 0.36em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--ink);
+      transition: gap 0.35s ease, color 0.25s;
+    }
+    .hero-cta-arrow {
+      width: 40px; height: 1px;
+      background: var(--ink);
+      position: relative;
+      transition: width 0.35s ease;
+      flex-shrink: 0;
+    }
+    .hero-cta-arrow::after {
+      content: '';
+      position: absolute;
+      right: 0; top: -3px;
+      width: 6px; height: 6px;
+      border-top: 1px solid var(--ink);
+      border-right: 1px solid var(--ink);
+      transform: rotate(45deg);
+      transition: border-color 0.25s;
+    }
+    .hero-cta:hover { color: var(--wood-deep); gap: 28px; }
+    .hero-cta:hover .hero-cta-arrow { width: 52px; background: var(--wood-deep); }
+    .hero-cta:hover .hero-cta-arrow::after { border-color: var(--wood-deep); }
+
+    .hero-right {
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-right img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: saturate(0.65) brightness(1.04);
+      transform: scale(1.04);
+      transition: transform 8s ease;
+    }
+    .hero-right:hover img { transform: scale(1.0); }
+    .hero-right::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, var(--white) 0%, transparent 25%);
+      z-index: 1;
+    }
+
+    .hero-counter {
+      position: absolute;
+      bottom: 48px; right: 56px;
+      z-index: 3;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      color: var(--ink-faint);
+    }
+
+    .scroll-indicator {
+      position: absolute;
+      bottom: 48px; left: 72px;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .scroll-indicator span {
+      font-size: 8px;
+      letter-spacing: 0.44em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      writing-mode: vertical-rl;
+    }
+    .scroll-indicator-bar {
+      width: 1px;
+      height: 56px;
+      background: var(--wood-pale);
+      position: relative;
+      overflow: hidden;
+    }
+    .scroll-indicator-bar::after {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 50%;
+      background: var(--wood);
+      animation: scrollRise 1.8s ease-in-out infinite;
+    }
+    @keyframes scrollRise {
+      0%   { transform: translateY(-100%); }
+      100% { transform: translateY(200%); }
+    }
+
+    /* ── REVEAL ANIMATION ────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.22s; }
+    .reveal-delay-3 { transition-delay: 0.34s; }
+
+    /* ── PHILOSOPHY ──────────────────────────────── */
+    .philosophy {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      border-top: 1px solid var(--wood-pale);
+    }
+
+    .philosophy-kanji-col {
+      padding: 100px 56px 100px 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 1px solid var(--wood-pale);
+    }
+    .philosophy-kanji {
+      font-family: 'Noto Serif JP', serif;
+      font-weight: 200;
+      font-size: clamp(96px, 14vw, 192px);
+      color: var(--wood-pale);
+      line-height: 1;
+      user-select: none;
+      transition: color 0.6s ease;
+    }
+    .philosophy-kanji-col:hover .philosophy-kanji {
+      color: var(--wood);
+    }
+    .philosophy-kanji-reading {
+      font-size: 10px;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+    }
+
+    .philosophy-text-col {
+      padding: 100px 80px 100px 72px;
+    }
+    .section-eyebrow {
+      font-size: 9px;
+      letter-spacing: 0.44em;
+      text-transform: uppercase;
+      color: var(--wood);
+      margin-bottom: 36px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .section-eyebrow::before {
+      content: '';
+      width: 24px; height: 1px;
+      background: var(--wood);
+      flex-shrink: 0;
+    }
+
+    .philosophy-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 300;
+      font-size: clamp(28px, 3.5vw, 48px);
+      line-height: 1.25;
+      margin-bottom: 40px;
+      color: var(--ink);
+    }
+    .philosophy-body {
+      font-size: 14px;
+      line-height: 2.1;
+      color: var(--ink-mid);
+      max-width: 520px;
+    }
+    .philosophy-body + .philosophy-body { margin-top: 22px; }
+
+    /* ── DIVIDER ─────────────────────────────────── */
+    .wood-divider {
+      height: 4px;
+      background: linear-gradient(to right, var(--wood-pale), var(--wood), var(--wood-pale));
+    }
+
+    /* ── MENU ────────────────────────────────────── */
+    .menu-section {
+      background: var(--cream);
+      padding: 100px 80px;
+    }
+
+    .menu-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 64px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--wood-pale);
+    }
+    .menu-title-jp {
+      font-family: 'Noto Serif JP', serif;
+      font-weight: 200;
+      font-size: clamp(32px, 4vw, 56px);
+      letter-spacing: 0.06em;
+    }
+    .menu-title-en {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 18px;
+      color: var(--wood);
+      letter-spacing: 0.12em;
+      margin-top: 6px;
+    }
+    .menu-see-all {
+      font-size: 10px;
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--ink-mid);
+      transition: color 0.25s;
+      white-space: nowrap;
+      padding-bottom: 2px;
+      border-bottom: 1px solid var(--ink-faint);
+    }
+    .menu-see-all:hover { color: var(--wood-deep); border-color: var(--wood-deep); }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--gap);
+    }
+
+    .menu-card {
+      background: var(--white);
+      overflow: hidden;
+      cursor: default;
+      transition: box-shadow 0.4s ease;
+    }
+    .menu-card:hover {
+      box-shadow: 0 12px 48px -8px rgba(158,123,86,0.18);
+    }
+    .menu-card-img {
+      width: 100%; height: 220px;
+      object-fit: cover;
+      filter: saturate(0.55) brightness(1.05);
+      transition: filter 0.5s ease, transform 0.5s ease;
+      display: block;
+    }
+    .menu-card:hover .menu-card-img {
+      filter: saturate(0.8) brightness(1.0);
+      transform: scale(1.03);
+    }
+    .menu-card-img-wrap {
+      overflow: hidden;
+    }
+    .menu-card-body {
+      padding: 36px 36px 40px;
+      position: relative;
+    }
+    .menu-card-num {
+      position: absolute;
+      top: 36px; right: 36px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      color: var(--ink-faint);
+    }
+    .menu-card-name-jp {
+      font-family: 'Noto Serif JP', serif;
+      font-weight: 300;
+      font-size: 20px;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .menu-card-name-en {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 15px;
+      color: var(--wood);
+      letter-spacing: 0.1em;
+      margin-bottom: 22px;
+    }
+    .menu-card-desc {
+      font-size: 12px;
+      line-height: 1.9;
+      color: var(--ink-mid);
+      margin-bottom: 28px;
+    }
+    .menu-card-price {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .menu-card-price span {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--ink-faint);
+      font-family: 'Noto Sans JP', sans-serif;
+    }
+    .menu-card-bar {
+      height: 2px;
+      background: var(--wood);
+      width: 0;
+      transition: width 0.5s ease;
+      margin-top: 24px;
+    }
+    .menu-card:hover .menu-card-bar { width: 100%; }
+
+    /* ── SPACE ───────────────────────────────────── */
+    .space-section {
+      height: 85vh;
+      min-height: 600px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+    .space-img {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      filter: saturate(0.45) brightness(0.92);
+    }
+    .space-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        105deg,
+        rgba(250,250,247,0.97) 0%,
+        rgba(250,250,247,0.88) 35%,
+        rgba(250,250,247,0.3) 70%,
+        rgba(250,250,247,0.05) 100%
+      );
+    }
+    .space-content {
+      position: relative;
+      z-index: 1;
+      padding: 0 80px;
+      max-width: 680px;
+    }
+    .space-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 300;
+      font-size: clamp(28px, 4vw, 56px);
+      line-height: 1.35;
+      color: var(--ink);
+      margin-bottom: 28px;
+    }
+    .space-quote-jp {
+      font-family: 'Noto Serif JP', serif;
+      font-weight: 300;
+      font-size: 13px;
+      letter-spacing: 0.2em;
+      color: var(--wood-deep);
+      margin-bottom: 48px;
+    }
+    .space-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 10px;
+      letter-spacing: 0.36em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--ink);
+      padding: 16px 28px;
+      border: 1px solid var(--ink);
+      transition: background 0.3s, color 0.3s;
+    }
+    .space-cta:hover {
+      background: var(--ink);
+      color: var(--white);
+    }
+
+    /* ── INFO ────────────────────────────────────── */
+    .info-section {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-top: 1px solid var(--wood-pale);
+    }
+    .info-block {
+      padding: 72px 64px;
+      border-right: 1px solid var(--wood-pale);
+    }
+    .info-block:last-child { border-right: none; }
+    .info-label {
+      font-size: 9px;
+      letter-spacing: 0.44em;
+      text-transform: uppercase;
+      color: var(--wood);
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .info-label::before {
+      content: '';
+      width: 16px; height: 1px;
+      background: var(--wood);
+      flex-shrink: 0;
+    }
+    .info-text {
+      font-family: 'Noto Serif JP', serif;
+      font-weight: 300;
+      font-size: 15px;
+      line-height: 2.4;
+      color: var(--ink);
+    }
+    .info-sub {
+      font-size: 12px;
+      line-height: 2;
+      color: var(--ink-faint);
+      margin-top: 18px;
+    }
+    .info-dot {
+      display: inline-block;
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--wood);
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    /* ── FOOTER ──────────────────────────────────── */
+    footer {
+      padding: 40px 80px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--wood-pale);
+    }
+    .footer-logo {
+      font-family: 'Noto Serif JP', serif;
+      font-weight: 200;
+      font-size: 22px;
+      letter-spacing: 0.12em;
+      color: var(--ink);
+    }
+    .footer-tagline {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 13px;
+      letter-spacing: 0.16em;
+      color: var(--ink-faint);
+    }
+    .footer-copy {
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      color: var(--ink-faint);
+      text-align: right;
+    }
+
+    /* ── RESPONSIVE ──────────────────────────────── */
+    @media (max-width: 960px) {
+      nav { padding: 22px 32px; }
+      nav.scrolled { padding: 14px 32px; }
+      .nav-links { display: none; }
+
+      .hero { grid-template-columns: 1fr; }
+      .hero-right { display: none; }
+      .hero-left { padding: 110px 40px 80px; }
+
+      .philosophy { grid-template-columns: 1fr; }
+      .philosophy-kanji-col {
+        padding: 64px 40px 40px;
+        border-right: none;
+        border-bottom: 1px solid var(--wood-pale);
+      }
+      .philosophy-text-col { padding: 56px 40px 72px; }
+
+      .menu-section { padding: 72px 32px; }
+      .menu-grid { grid-template-columns: 1fr; }
+
+      .space-content { padding: 0 40px; }
+      .space-quote { font-size: clamp(24px, 6vw, 40px); }
+
+      .info-section { grid-template-columns: 1fr; }
+      .info-block {
+        border-right: none;
+        border-bottom: 1px solid var(--wood-pale);
+        padding: 52px 40px;
+      }
+
+      footer {
+        padding: 36px 40px;
+        flex-direction: column;
+        gap: 12px;
+        text-align: center;
+      }
+      .footer-copy { text-align: center; }
+
+      .scroll-indicator { display: none; }
+      .hero-counter { right: 32px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <a href="#" class="nav-brand">
+      <span class="nav-brand-jp">白木珈琲</span>
+      <span class="nav-brand-en">Shironoki</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#space">Space</a></li>
+      <li><a href="#visit">Visit</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-left">
+      <p class="hero-tag">珈琲 · Coffee · กาแฟ</p>
+      <h1 class="hero-title">
+        静寂の中の<br>
+        <em class="hero-title-en">stillness</em>
+        一杯
+      </h1>
+      <p class="hero-desc">
+        White walls. Light wood. A single cup.<br>
+        Nothing more than what this moment requires.
+      </p>
+      <a href="#menu" class="hero-cta">
+        Explore the menu
+        <span class="hero-cta-arrow"></span>
+      </a>
+    </div>
+
+    <div class="hero-right">
+      <img
+        src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=900&auto=format&fit=crop&q=70"
+        alt="Pour over coffee"
+        loading="eager"
+      >
+    </div>
+
+    <div class="scroll-indicator">
+      <div class="scroll-indicator-bar"></div>
+      <span>Scroll</span>
+    </div>
+
+    <div class="hero-counter">Tokyo — 2026</div>
+  </section>
+
+  <!-- PHILOSOPHY -->
+  <section class="philosophy">
+    <div class="philosophy-kanji-col reveal">
+      <div class="philosophy-kanji">間</div>
+      <p class="philosophy-kanji-reading">Ma — the space between</p>
+    </div>
+    <div class="philosophy-text-col">
+      <p class="section-eyebrow reveal">Philosophy</p>
+      <h2 class="philosophy-heading reveal reveal-delay-1">
+        The art of<br>purposeful emptiness
+      </h2>
+      <p class="philosophy-body reveal reveal-delay-2">
+        In Japanese aesthetics, 間 (ma) is the concept of meaningful negative space —
+        the pause between notes that gives music its shape, the silence between words
+        that carries their weight. We built our café around this idea.
+      </p>
+      <p class="philosophy-body reveal reveal-delay-3">
+        White walls. Pale wood. No ornamentation, no noise. Only what serves the cup
+        in your hands and the thought passing through your mind. Come as you are.
+        Leave as you should be.
+      </p>
+    </div>
+  </section>
+
+  <div class="wood-divider"></div>
+
+  <!-- MENU -->
+  <section class="menu-section" id="menu">
+    <div class="menu-header reveal">
+      <div>
+        <div class="menu-title-jp">珈琲のこと</div>
+        <div class="menu-title-en">The Coffee</div>
+      </div>
+      <a href="#" class="menu-see-all">Full menu</a>
+    </div>
+
+    <div class="menu-grid">
+      <div class="menu-card reveal">
+        <div class="menu-card-img-wrap">
+          <img class="menu-card-img" src="https://picsum.photos/seed/pourover-coffee/700/440" alt="Hand drip coffee">
+        </div>
+        <div class="menu-card-body">
+          <span class="menu-card-num">01</span>
+          <div class="menu-card-name-jp">ハンドドリップ</div>
+          <div class="menu-card-name-en">Hand Drip</div>
+          <p class="menu-card-desc">
+            Single-origin beans poured with patience over four slow minutes.
+            The clearest conversation between water and coffee.
+          </p>
+          <div class="menu-card-price">680 <span>¥ JPY</span></div>
+          <div class="menu-card-bar"></div>
+        </div>
+      </div>
+
+      <div class="menu-card reveal reveal-delay-1">
+        <div class="menu-card-img-wrap">
+          <img class="menu-card-img" src="https://picsum.photos/seed/flatwhite-latte/700/440" alt="Flat white">
+        </div>
+        <div class="menu-card-body">
+          <span class="menu-card-num">02</span>
+          <div class="menu-card-name-jp">フラットホワイト</div>
+          <div class="menu-card-name-en">Flat White</div>
+          <p class="menu-card-desc">
+            Double ristretto beneath silky micro-foam. The perfect ratio —
+            nothing added, nothing withheld.
+          </p>
+          <div class="menu-card-price">620 <span>¥ JPY</span></div>
+          <div class="menu-card-bar"></div>
+        </div>
+      </div>
+
+      <div class="menu-card reveal reveal-delay-2">
+        <div class="menu-card-img-wrap">
+          <img class="menu-card-img" src="https://picsum.photos/seed/cold-brew-glass/700/440" alt="Cold brew">
+        </div>
+        <div class="menu-card-body">
+          <span class="menu-card-num">03</span>
+          <div class="menu-card-name-jp">水出し珈琲</div>
+          <div class="menu-card-name-en">Cold Brew</div>
+          <p class="menu-card-desc">
+            Twelve hours of cold extraction. Smooth, unhurried.
+            A quiet depth that stays with you long after the last sip.
+          </p>
+          <div class="menu-card-price">700 <span>¥ JPY</span></div>
+          <div class="menu-card-bar"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPACE -->
+  <section class="space-section" id="space">
+    <img
+      class="space-img"
+      src="https://images.unsplash.com/photo-1445116572257-6cd5359beff6?w=1600&auto=format&fit=crop&q=70"
+      alt="Café interior"
+      loading="lazy"
+    >
+    <div class="space-overlay"></div>
+    <div class="space-content">
+      <p class="space-quote reveal">
+        "Here, the space itself is the invitation."
+      </p>
+      <p class="space-quote-jp reveal reveal-delay-1">静けさが、おもてなしになる</p>
+      <a href="#visit" class="space-cta reveal reveal-delay-2">Plan your visit</a>
+    </div>
+  </section>
+
+  <!-- INFO -->
+  <section class="info-section" id="visit">
+    <div class="info-block reveal">
+      <p class="info-label">Hours · 営業時間</p>
+      <p class="info-text">
+        月 — 金<br>
+        08:00 — 18:00<br>
+        <br>
+        土 · 日<br>
+        09:00 — 17:00
+      </p>
+      <p class="info-sub">
+        <span class="info-dot"></span>Closed on national holidays
+      </p>
+    </div>
+
+    <div class="info-block reveal reveal-delay-1">
+      <p class="info-label">Location · 場所</p>
+      <p class="info-text">
+        白木町 2–14–8<br>
+        渋谷区<br>
+        東京都 150–0001
+      </p>
+      <p class="info-sub">
+        <span class="info-dot"></span>渋谷駅 より徒歩5分<br>
+        5 min walk from Shibuya Station
+      </p>
+    </div>
+
+    <div class="info-block reveal reveal-delay-2">
+      <p class="info-label">Contact · お問い合わせ</p>
+      <p class="info-text" style="font-family: 'Noto Sans JP', sans-serif; font-size: 14px; line-height: 2.2;">
+        hello@shironoki.jp
+      </p>
+      <p class="info-sub" style="margin-top: 24px; line-height: 2.2;">
+        Reservations are not required.<br>
+        Please come as you are.<br>
+        予約不要。どうぞお気軽に。
+      </p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div>
+      <div class="footer-logo">白木</div>
+      <div class="footer-tagline">simplicity, served</div>
+    </div>
+    <p class="footer-copy">
+      © 2026 Shironoki Coffee<br>
+      Tokyo · Japan
+    </p>
+  </footer>
+
+  <script>
+    // Nav scroll state
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 40);
+    }, { passive: true });
+
+    // Intersection Observer for reveal animations
+    const revealEls = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    );
+    revealEls.forEach(el => observer.observe(el));
+
+    // Hero image subtle parallax
+    const heroRight = document.querySelector('.hero-right img');
+    if (heroRight) {
+      window.addEventListener('scroll', () => {
+        const y = window.scrollY;
+        if (y < window.innerHeight) {
+          heroRight.style.transform = `scale(1.04) translateY(${y * 0.06}px)`;
+        }
+      }, { passive: true });
+    }
+  </script>
+</body>
+</html>

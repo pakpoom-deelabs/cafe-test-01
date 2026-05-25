@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>間 — Minimal Japanese Café</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@200;300;400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --white:      #FAFAF8;
+      --cream:      #F0EAE1;
+      --paper:      #E8E0D4;
+      --wood-pale:  #D4C4A4;
+      --wood:       #B8946A;
+      --wood-deep:  #8A6647;
+      --ink:        #1A1814;
+      --ink-60:     rgba(26,24,20,.6);
+      --ink-40:     rgba(26,24,20,.4);
+      --ink-20:     rgba(26,24,20,.18);
+      --line:       rgba(184,148,106,.18);
+      --line-mid:   rgba(184,148,106,.32);
+      --serif:      "Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",Georgia,serif;
+      --display:    "Cormorant Garamond","Palatino Linotype",Georgia,serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--white);
+      color: var(--ink);
+      font-family: var(--serif);
+      font-weight: 300;
+      line-height: 1.8;
+      overflow-x: hidden;
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: sepia(6%) saturate(82%) brightness(1.04);
+    }
+
+    /* Paper grain overlay */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23g)'/%3E%3C/svg%3E");
+      opacity: .022;
+      pointer-events: none;
+      z-index: 9000;
+    }
+
+    /* ── TOP NAV ── */
+    .top-nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 500;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 22px 48px;
+      pointer-events: none;
+    }
+    .top-nav > * { pointer-events: all; }
+
+    .brand-glyph {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 200;
+      color: var(--ink);
+      letter-spacing: .04em;
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 10px;
+      letter-spacing: .45em;
+      text-decoration: none;
+      color: var(--ink-40);
+      text-transform: uppercase;
+      font-weight: 300;
+      transition: color .3s;
+    }
+    .nav-links a:hover { color: var(--wood); }
+
+    /* ── SIDE RAIL NAV ── */
+    .rail {
+      position: fixed;
+      right: 26px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .rail::before, .rail::after {
+      content: '';
+      width: 1px;
+      height: 52px;
+      background: var(--line-mid);
+    }
+    .rail-dot {
+      width: 7px;
+      height: 7px;
+      border: 1px solid var(--wood-pale);
+      transform: rotate(45deg);
+      cursor: pointer;
+      transition: background .35s, border-color .35s;
+      background: transparent;
+    }
+    .rail-dot:hover, .rail-dot.on {
+      background: var(--wood);
+      border-color: var(--wood);
+    }
+
+    /* ── REVEAL ANIMATION ── */
+    .rv {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity .85s ease, transform .85s ease;
+      will-change: opacity, transform;
+    }
+    .rv.in { opacity: 1; transform: translateY(0); }
+    .rv[data-d="1"] { transition-delay: .14s; }
+    .rv[data-d="2"] { transition-delay: .28s; }
+    .rv[data-d="3"] { transition-delay: .42s; }
+    .rv[data-d="4"] { transition-delay: .56s; }
+
+    /* ── SECTION LABEL ── */
+    .slabel {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 10px;
+      letter-spacing: .5em;
+      color: var(--wood);
+      text-transform: uppercase;
+      font-weight: 300;
+      margin-bottom: 28px;
+    }
+    .slabel::before {
+      content: '';
+      display: block;
+      width: 24px;
+      height: 1px;
+      background: var(--wood);
+    }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr clamp(360px, 42vw, 560px) 1fr;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Shoji grid — subtle */
+    #hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 79px, var(--line) 79px, var(--line) 80px),
+        repeating-linear-gradient(90deg, transparent, transparent 79px, var(--line) 79px, var(--line) 80px);
+      pointer-events: none;
+    }
+
+    .hero-col {
+      grid-column: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 110px 0 64px;
+    }
+
+    .hero-kanji {
+      font-family: var(--serif);
+      font-size: clamp(88px, 13vw, 148px);
+      font-weight: 200;
+      color: var(--ink);
+      line-height: 1;
+      margin-bottom: 36px;
+      letter-spacing: .02em;
+    }
+
+    /* Gallery mat frame */
+    .mat {
+      width: 100%;
+      background: var(--white);
+      padding: 18px;
+      border: 1px solid var(--line-mid);
+      box-shadow: 0 8px 48px rgba(26,24,20,.07);
+      margin-bottom: 36px;
+    }
+    .mat-inner {
+      width: 100%;
+      aspect-ratio: 4/3;
+      overflow: hidden;
+      position: relative;
+    }
+    /* Inner vignette on mat photo */
+    .mat-inner::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      box-shadow: inset 0 0 40px rgba(26,24,20,.08);
+      pointer-events: none;
+    }
+
+    .hero-id {
+      text-align: center;
+    }
+    .hero-id-jp {
+      font-family: var(--serif);
+      font-size: 13px;
+      font-weight: 200;
+      letter-spacing: .55em;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .hero-id-en {
+      font-size: 10px;
+      letter-spacing: .48em;
+      color: var(--ink-40);
+      text-transform: uppercase;
+      font-weight: 300;
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .hero-scroll span {
+      font-size: 9px;
+      letter-spacing: .5em;
+      color: var(--ink-40);
+      text-transform: uppercase;
+    }
+    .scroll-rod {
+      width: 1px;
+      height: 46px;
+      background: linear-gradient(to bottom, var(--wood), transparent);
+      animation: rod-pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes rod-pulse {
+      0%,100% { opacity: .38; transform: scaleY(1); transform-origin: top; }
+      50% { opacity: 1; transform: scaleY(.78); transform-origin: top; }
+    }
+
+    /* ── PHILOSOPHY ── */
+    #philosophy {
+      padding: 140px 48px;
+      border-top: 1px solid var(--line);
+    }
+    .phil-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 96px;
+      align-items: center;
+    }
+    .phil-heading {
+      font-family: var(--serif);
+      font-size: clamp(40px, 6vw, 74px);
+      font-weight: 200;
+      line-height: 1.05;
+      color: var(--ink);
+      margin-bottom: 32px;
+    }
+    .phil-body {
+      font-size: 14.5px;
+      line-height: 2.1;
+      color: var(--ink-60);
+      max-width: 420px;
+    }
+    .phil-body p + p { margin-top: 20px; }
+    .phil-body em { font-style: italic; color: var(--ink-60); }
+    .phil-visual { position: relative; }
+    .phil-mat {
+      width: 100%;
+      aspect-ratio: 3/4;
+      border: 1px solid var(--line-mid);
+      padding: 14px;
+      background: var(--white);
+    }
+    .phil-mat img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .phil-corner {
+      position: absolute;
+      bottom: -18px;
+      right: -18px;
+      width: 52%;
+      height: 52%;
+      border: 1px solid var(--wood-pale);
+      pointer-events: none;
+    }
+
+    /* ── QUOTE BAND ── */
+    #quote {
+      padding: 96px 48px;
+      background: var(--cream);
+      border-top: 1px solid var(--line);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    #quote::before {
+      content: '間';
+      position: absolute;
+      font-family: var(--serif);
+      font-size: 420px;
+      font-weight: 200;
+      color: var(--wood-pale);
+      opacity: .12;
+      line-height: 1;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      user-select: none;
+    }
+    .quote-text {
+      font-family: var(--display);
+      font-size: clamp(22px, 3.5vw, 42px);
+      font-weight: 300;
+      font-style: italic;
+      color: var(--ink);
+      line-height: 1.55;
+      max-width: 680px;
+      margin: 0 auto;
+      position: relative;
+    }
+    .quote-attr {
+      margin-top: 28px;
+      font-size: 10px;
+      letter-spacing: .44em;
+      color: var(--ink-40);
+      text-transform: uppercase;
+      font-weight: 300;
+      position: relative;
+    }
+
+    /* ── MENU ── */
+    #menu {
+      padding: 140px 48px;
+      border-top: 1px solid var(--line);
+    }
+    .menu-wrap { max-width: 1100px; margin: 0 auto; }
+    .menu-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 48px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line-mid);
+    }
+    .menu-title {
+      font-family: var(--serif);
+      font-size: clamp(32px, 4.5vw, 52px);
+      font-weight: 200;
+      color: var(--ink);
+    }
+    .menu-note {
+      font-size: 10px;
+      letter-spacing: .38em;
+      color: var(--ink-40);
+      text-transform: uppercase;
+      font-weight: 300;
+      text-align: right;
+      line-height: 2;
+    }
+    .menu-list { display: flex; flex-direction: column; }
+    .menu-row {
+      display: grid;
+      grid-template-columns: 72px 1fr 1.2fr auto;
+      align-items: center;
+      gap: 28px;
+      padding: 26px 0;
+      border-bottom: 1px solid var(--line);
+      transition: padding-left .4s ease, background .4s ease;
+      cursor: default;
+    }
+    .menu-row:hover {
+      padding-left: 14px;
+      background: linear-gradient(90deg, var(--cream) 0%, transparent 60%);
+    }
+    .menu-row-img {
+      width: 72px;
+      height: 72px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--line);
+    }
+    .menu-row-jp {
+      font-family: var(--serif);
+      font-size: 19px;
+      font-weight: 200;
+      color: var(--ink);
+      letter-spacing: .08em;
+    }
+    .menu-row-en {
+      font-size: 10px;
+      letter-spacing: .38em;
+      color: var(--ink-40);
+      text-transform: uppercase;
+      font-weight: 300;
+      margin-top: 5px;
+    }
+    .menu-row-desc {
+      font-size: 12.5px;
+      color: var(--ink-60);
+      font-weight: 300;
+      line-height: 1.8;
+    }
+    .menu-row-price {
+      font-family: var(--display);
+      font-size: 17px;
+      font-weight: 300;
+      color: var(--wood);
+      letter-spacing: .05em;
+      white-space: nowrap;
+    }
+
+    /* ── SPACE ── */
+    #space {
+      padding: 140px 48px;
+      background: var(--cream);
+      border-top: 1px solid var(--line);
+    }
+    .space-wrap { max-width: 1100px; margin: 0 auto; }
+    .space-intro {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 56px;
+    }
+    .space-desc {
+      font-size: 14px;
+      color: var(--ink-60);
+      max-width: 360px;
+      line-height: 2;
+    }
+    /* Mosaic: tall left + two stacked right */
+    .space-mosaic {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      grid-template-rows: 320px 320px;
+      gap: 3px;
+      background: var(--line-mid);
+    }
+    .s-tile { overflow: hidden; }
+    .s-tile img {
+      transition: transform 1.6s ease;
+    }
+    .s-tile:hover img { transform: scale(1.04); }
+    .s-tile.tall { grid-row: 1 / 3; }
+
+    /* ── RITUAL (dark section) ── */
+    #ritual {
+      padding: 140px 48px;
+      background: var(--ink);
+      border-top: 1px solid rgba(255,255,255,.04);
+    }
+    .ritual-wrap { max-width: 1100px; margin: 0 auto; }
+    .ritual-slabel {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 10px;
+      letter-spacing: .5em;
+      color: var(--wood);
+      text-transform: uppercase;
+      font-weight: 300;
+      margin-bottom: 28px;
+    }
+    .ritual-slabel::before {
+      content: '';
+      display: block;
+      width: 24px;
+      height: 1px;
+      background: var(--wood);
+    }
+    .ritual-heading {
+      font-family: var(--serif);
+      font-size: clamp(34px, 5vw, 60px);
+      font-weight: 200;
+      color: var(--white);
+      line-height: 1.1;
+      margin-bottom: 14px;
+    }
+    .ritual-sub {
+      font-size: 11px;
+      letter-spacing: .44em;
+      color: var(--wood);
+      text-transform: uppercase;
+      font-weight: 300;
+    }
+    .ritual-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: rgba(255,255,255,.05);
+      margin-top: 80px;
+    }
+    .ritual-card {
+      background: var(--ink);
+      padding: 52px 40px;
+      transition: background .4s;
+    }
+    .ritual-card:hover { background: #222018; }
+    .r-num {
+      font-family: var(--serif);
+      font-size: 68px;
+      font-weight: 200;
+      color: var(--wood);
+      opacity: .65;
+      line-height: 1;
+      margin-bottom: 26px;
+    }
+    .r-title {
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--white);
+      letter-spacing: .16em;
+      margin-bottom: 14px;
+    }
+    .r-desc {
+      font-size: 13px;
+      line-height: 2;
+      color: rgba(250,250,248,.42);
+      font-weight: 300;
+    }
+
+    /* ── VISIT ── */
+    #visit {
+      padding: 140px 48px;
+      border-top: 1px solid var(--line);
+    }
+    .visit-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 96px;
+      align-items: start;
+    }
+    .visit-heading {
+      font-family: var(--serif);
+      font-size: clamp(30px, 4.2vw, 52px);
+      font-weight: 200;
+      color: var(--ink);
+      line-height: 1.1;
+      margin-bottom: 44px;
+    }
+    .visit-row {
+      padding: 22px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .visit-row:first-of-type { border-top: 1px solid var(--line); }
+    .visit-key {
+      font-size: 10px;
+      letter-spacing: .5em;
+      color: var(--wood);
+      text-transform: uppercase;
+      font-weight: 300;
+      margin-bottom: 7px;
+    }
+    .visit-val {
+      font-size: 14.5px;
+      font-weight: 300;
+      color: var(--ink-60);
+      line-height: 1.9;
+    }
+    .visit-mat {
+      width: 100%;
+      border: 1px solid var(--line-mid);
+      padding: 16px;
+      background: var(--white);
+    }
+    .visit-mat-inner {
+      width: 100%;
+      aspect-ratio: 4/3;
+      overflow: hidden;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 68px 48px;
+      background: var(--paper);
+      border-top: 1px solid var(--line);
+      text-align: center;
+    }
+    .f-mark {
+      font-family: var(--serif);
+      font-size: 34px;
+      font-weight: 200;
+      color: var(--ink);
+      letter-spacing: .18em;
+      margin-bottom: 10px;
+    }
+    .f-line {
+      width: 32px;
+      height: 1px;
+      background: var(--wood-pale);
+      margin: 20px auto;
+    }
+    .f-tag {
+      font-size: 10px;
+      letter-spacing: .48em;
+      color: var(--ink-40);
+      text-transform: uppercase;
+      font-weight: 300;
+      margin-bottom: 8px;
+    }
+    .f-copy {
+      font-size: 10px;
+      letter-spacing: .28em;
+      color: var(--ink-40);
+      font-weight: 200;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 820px) {
+      .top-nav { padding: 18px 24px; }
+      .nav-links { display: none; }
+      .rail { display: none; }
+      #hero { grid-template-columns: 1fr; }
+      .hero-col { grid-column: 1; padding: 88px 24px 56px; }
+      #philosophy { padding: 80px 24px; }
+      .phil-wrap { grid-template-columns: 1fr; gap: 48px; }
+      .phil-corner { display: none; }
+      #quote { padding: 72px 24px; }
+      #menu { padding: 80px 24px; }
+      .menu-row { grid-template-columns: 60px 1fr auto; gap: 16px; }
+      .menu-row-desc { display: none; }
+      #space { padding: 80px 24px; }
+      .space-mosaic { grid-template-columns: 1fr; grid-template-rows: 260px 180px 180px; }
+      .s-tile.tall { grid-row: auto; }
+      #ritual { padding: 80px 24px; }
+      .ritual-grid { grid-template-columns: 1fr; }
+      #visit { padding: 80px 24px; }
+      .visit-wrap { grid-template-columns: 1fr; gap: 48px; }
+      footer { padding: 52px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAV -->
+  <nav class="top-nav">
+    <a href="#hero" class="brand-glyph">間</a>
+    <ul class="nav-links">
+      <li><a href="#philosophy">Concept</a></li>
+      <li><a href="#menu">Menu</a></li>
+      <li><a href="#space">Space</a></li>
+      <li><a href="#visit">Visit</a></li>
+    </ul>
+  </nav>
+
+  <!-- SIDE RAIL -->
+  <div class="rail">
+    <div class="rail-dot on" data-sec="hero"></div>
+    <div class="rail-dot" data-sec="philosophy"></div>
+    <div class="rail-dot" data-sec="menu"></div>
+    <div class="rail-dot" data-sec="space"></div>
+    <div class="rail-dot" data-sec="ritual"></div>
+    <div class="rail-dot" data-sec="visit"></div>
+  </div>
+
+  <!-- ═══ HERO ═══ -->
+  <section id="hero">
+    <div class="hero-col">
+      <div class="hero-kanji rv">間</div>
+      <div class="mat rv" data-d="1">
+        <div class="mat-inner">
+          <img src="https://picsum.photos/seed/japanesecafe/800/600" alt="Café interior">
+        </div>
+      </div>
+      <div class="hero-id rv" data-d="2">
+        <div class="hero-id-jp">静かな一杯のコーヒー</div>
+        <div class="hero-id-en">A quiet cup · Minimal Japanese Café</div>
+      </div>
+    </div>
+    <div class="hero-scroll">
+      <span>Scroll</span>
+      <div class="scroll-rod"></div>
+    </div>
+  </section>
+
+  <!-- ═══ PHILOSOPHY ═══ -->
+  <section id="philosophy">
+    <div class="phil-wrap">
+      <div>
+        <div class="slabel rv"><span style="color:var(--wood-pale);font-size:13px;font-weight:200;margin-right:4px;">一</span> Philosophy</div>
+        <h2 class="phil-heading rv" data-d="1">
+          白い空間の<br>なかに
+        </h2>
+        <div class="phil-body rv" data-d="2">
+          <p>We built this café around a single Japanese idea: <em>ma</em> — the meaningful pause that lives between things. Not empty space, but breathing space.</p>
+          <p>Pale oak, white walls, a window that holds the morning light for exactly forty minutes. The coffee is the reason to arrive. The silence is the reason to stay.</p>
+        </div>
+      </div>
+      <div class="phil-visual rv" data-d="1">
+        <div class="phil-mat">
+          <img src="https://picsum.photos/seed/lightwood/600/800" alt="Interior light">
+        </div>
+        <div class="phil-corner"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ QUOTE ═══ -->
+  <section id="quote">
+    <blockquote class="quote-text rv">
+      "The space between notes<br>is where the music lives."
+    </blockquote>
+    <p class="quote-attr rv" data-d="1">ร้านกาแฟ · Minimal Japanese Coffee · Bangkok</p>
+  </section>
+
+  <!-- ═══ MENU ═══ -->
+  <section id="menu">
+    <div class="menu-wrap">
+      <div class="menu-head rv">
+        <div>
+          <div class="slabel"><span style="color:var(--wood-pale);font-size:13px;font-weight:200;margin-right:4px;">二</span> Menu</div>
+          <div class="menu-title">珈琲の種類</div>
+        </div>
+        <div class="menu-note">Seasonal beans<br>Single origin</div>
+      </div>
+
+      <div class="menu-list">
+        <div class="menu-row rv">
+          <div class="menu-row-img"><img src="https://picsum.photos/seed/espressoshot/144/144" alt=""></div>
+          <div>
+            <div class="menu-row-jp">エスプレッソ</div>
+            <div class="menu-row-en">Espresso</div>
+          </div>
+          <div class="menu-row-desc">Ethiopian natural. A clean pull, twenty-eight seconds. Notes of jasmine and bright citrus.</div>
+          <div class="menu-row-price">฿ 90</div>
+        </div>
+
+        <div class="menu-row rv" data-d="1">
+          <div class="menu-row-img"><img src="https://picsum.photos/seed/pouroverhand/144/144" alt=""></div>
+          <div>
+            <div class="menu-row-jp">ハンドドリップ</div>
+            <div class="menu-row-en">Pour Over</div>
+          </div>
+          <div class="menu-row-desc">Four minutes. Each cup reveals different notes as it cools. We encourage patience.</div>
+          <div class="menu-row-price">฿ 130</div>
+        </div>
+
+        <div class="menu-row rv" data-d="2">
+          <div class="menu-row-img"><img src="https://picsum.photos/seed/lattecup/144/144" alt=""></div>
+          <div>
+            <div class="menu-row-jp">ラテ</div>
+            <div class="menu-row-en">Café Latte</div>
+          </div>
+          <div class="menu-row-desc">Silked oat milk, textured to a gloss. White against ceramic. This is the whole point.</div>
+          <div class="menu-row-price">฿ 110</div>
+        </div>
+
+        <div class="menu-row rv" data-d="3">
+          <div class="menu-row-img"><img src="https://picsum.photos/seed/matcha/144/144" alt=""></div>
+          <div>
+            <div class="menu-row-jp">抹茶ラテ</div>
+            <div class="menu-row-en">Matcha Latte</div>
+          </div>
+          <div class="menu-row-desc">Ceremonial grade from Uji, Kyoto. Whisked by hand. A drink that asks you to slow down.</div>
+          <div class="menu-row-price">฿ 130</div>
+        </div>
+
+        <div class="menu-row rv" data-d="4">
+          <div class="menu-row-img"><img src="https://picsum.photos/seed/hojicharoast/144/144" alt=""></div>
+          <div>
+            <div class="menu-row-jp">ほうじ茶</div>
+            <div class="menu-row-en">Hōjicha</div>
+          </div>
+          <div class="menu-row-desc">Roasted green tea. Low caffeine. Deep and toasted. For the afternoon, when time softens.</div>
+          <div class="menu-row-price">฿ 110</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SPACE ═══ -->
+  <section id="space">
+    <div class="space-wrap">
+      <div class="space-intro rv">
+        <div>
+          <div class="slabel"><span style="color:var(--wood-pale);font-size:13px;font-weight:200;margin-right:4px;">三</span> The Space</div>
+        </div>
+        <p class="space-desc">A room shaped by restraint. Pale oak, white walls, and morning light that moves slowly across the floor.</p>
+      </div>
+      <div class="space-mosaic rv" data-d="1">
+        <div class="s-tile tall">
+          <img src="https://picsum.photos/seed/oakinterior/700/900" alt="Interior">
+        </div>
+        <div class="s-tile">
+          <img src="https://picsum.photos/seed/whiteceramics/500/400" alt="Ceramics">
+        </div>
+        <div class="s-tile">
+          <img src="https://picsum.photos/seed/coffeeplant/500/400" alt="Plants">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ RITUAL (dark) ═══ -->
+  <section id="ritual">
+    <div class="ritual-wrap">
+      <div class="ritual-slabel rv"><span style="color:rgba(184,148,106,.6);font-size:13px;font-weight:200;margin-right:4px;">四</span> Ritual</div>
+      <h2 class="ritual-heading rv" data-d="1">丁寧に、<br>一杯ずつ</h2>
+      <p class="ritual-sub rv" data-d="2">Carefully · One cup at a time</p>
+
+      <div class="ritual-grid">
+        <div class="ritual-card rv">
+          <div class="r-num">一</div>
+          <div class="r-title">選豆 · Selection</div>
+          <div class="r-desc">Three farms, rotated by season. Every batch is cupped before it reaches the grinder. We accept about half of what we taste.</div>
+        </div>
+        <div class="ritual-card rv" data-d="1">
+          <div class="r-num">二</div>
+          <div class="r-title">焙煎 · Roasting</div>
+          <div class="r-desc">Light roasts, small batches. The goal is to keep what the farm grew — not to create something new. We step back.</div>
+        </div>
+        <div class="ritual-card rv" data-d="2">
+          <div class="r-num">三</div>
+          <div class="r-title">抽出 · Brewing</div>
+          <div class="r-desc">Each method has a time signature. Pour over: four minutes. Espresso: twenty-eight seconds. We keep the beat.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ VISIT ═══ -->
+  <section id="visit">
+    <div class="visit-wrap">
+      <div>
+        <div class="slabel rv"><span style="color:var(--wood-pale);font-size:13px;font-weight:200;margin-right:4px;">五</span> Visit</div>
+        <h2 class="visit-heading rv" data-d="1">いつでも<br>おいでください</h2>
+        <div class="visit-row rv" data-d="2">
+          <div class="visit-key">Hours</div>
+          <div class="visit-val">Mon – Fri　8:00 – 18:00<br>Sat – Sun　9:00 – 17:00</div>
+        </div>
+        <div class="visit-row rv" data-d="3">
+          <div class="visit-key">Address</div>
+          <div class="visit-val">เจริญกรุง ซอย 32<br>Bang Rak, Bangkok 10500</div>
+        </div>
+        <div class="visit-row rv" data-d="4">
+          <div class="visit-key">Contact</div>
+          <div class="visit-val">@ma.cafe.bkk<br>hello@macafe.co</div>
+        </div>
+      </div>
+      <div class="rv" data-d="1">
+        <div class="visit-mat">
+          <div class="visit-mat-inner">
+            <img src="https://picsum.photos/seed/cafedoor/800/600" alt="Café entrance">
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer>
+    <div class="f-mark">間</div>
+    <div class="f-tag">Minimal Japanese Café · Bangkok</div>
+    <div class="f-line"></div>
+    <div class="f-copy">© 2026 間 Café · 静かなコーヒーの時間</div>
+  </footer>
+
+  <script>
+    // ── Reveal on scroll ──
+    const rvEls = document.querySelectorAll('.rv');
+    const rvObserver = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); });
+    }, { threshold: 0.12, rootMargin: '0px 0px -32px 0px' });
+    rvEls.forEach(el => rvObserver.observe(el));
+
+    // ── Hero entrance ──
+    window.addEventListener('load', () => {
+      document.querySelectorAll('#hero .rv').forEach((el, i) => {
+        setTimeout(() => el.classList.add('in'), 200 + i * 220);
+      });
+    });
+
+    // ── Side rail active state ──
+    const sections = document.querySelectorAll('section[id]');
+    const dots = document.querySelectorAll('.rail-dot');
+    const secObserver = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          const id = e.target.id;
+          dots.forEach(d => d.classList.toggle('on', d.dataset.sec === id));
+        }
+      });
+    }, { threshold: 0.4 });
+    sections.forEach(s => secObserver.observe(s));
+
+    // ── Rail click ──
+    dots.forEach(d => {
+      d.addEventListener('click', () => {
+        const t = document.getElementById(d.dataset.sec);
+        if (t) t.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+  </script>
+</body>
+</html>

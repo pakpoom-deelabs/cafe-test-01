@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>喫茶 / Kissa — กาแฟมินิมอลญี่ปุ่น</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream:   #F5F1EA;
+      --paper:   #FDFCF9;
+      --ink:     #1A1816;
+      --mid:     #7C7870;
+      --wood:    #B8906A;
+      --ln:      rgba(26,24,22,0.13);
+      --serif:   'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP','Times New Roman',Georgia,serif;
+      --sans:    -apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;
+      --mono:    'Courier New',Courier,monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ─── NAV ──────────────────────────────── */
+    nav {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.2rem 3rem;
+      background: rgba(245,241,234,0.93);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--ln);
+      transition: background 0.3s;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 0.6rem;
+    }
+
+    .nav-kanji {
+      font-family: var(--serif);
+      font-size: 1.4rem;
+      line-height: 1;
+      letter-spacing: 0.04em;
+    }
+
+    .nav-sep {
+      color: var(--mid);
+      font-weight: 200;
+      font-size: 1rem;
+    }
+
+    .nav-roman {
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--mid);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+    }
+
+    .nav-links a {
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--mid);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--ink); }
+
+    .nav-time {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--mid);
+      letter-spacing: 0.06em;
+    }
+
+    /* ─── HERO ──────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 38fr 62fr;
+      padding-top: 3.6rem;
+    }
+
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 3.5rem 3rem 3rem;
+      border-right: 1px solid var(--ln);
+      background: var(--paper);
+    }
+
+    .hero-eyebrow {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      color: var(--mid);
+    }
+
+    .hero-core {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 2rem 0 3rem;
+    }
+
+    .hero-kanji {
+      font-family: var(--serif);
+      font-size: clamp(5.5rem, 13vw, 11rem);
+      line-height: 0.88;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-rule {
+      width: 2rem;
+      height: 1px;
+      background: var(--wood);
+      margin-bottom: 1.6rem;
+    }
+
+    .hero-stanza {
+      font-size: 0.83rem;
+      line-height: 2.3;
+      color: var(--mid);
+      letter-spacing: 0.06em;
+    }
+
+    .hero-footer {
+      border-top: 1px solid var(--ln);
+      padding-top: 1.4rem;
+    }
+
+    .hero-footer-text {
+      font-size: 0.75rem;
+      line-height: 2.1;
+      letter-spacing: 0.05em;
+      color: var(--mid);
+    }
+
+    .hero-right {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-right img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      transition: transform 8s ease;
+    }
+
+    .hero-right:hover img { transform: scale(1.03); }
+
+    .hero-tag {
+      position: absolute;
+      bottom: 2rem;
+      right: 2rem;
+      background: rgba(253,252,249,0.9);
+      padding: 0.65rem 1rem;
+      border-left: 2px solid var(--wood);
+    }
+
+    .hero-tag span {
+      font-size: 0.62rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0.4;
+    }
+
+    .hero-scroll span {
+      font-size: 0.6rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      writing-mode: vertical-rl;
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 2.5rem;
+      background: var(--ink);
+      animation: scrollpulse 2s ease-in-out infinite;
+    }
+
+    @keyframes scrollpulse {
+      0%, 100% { opacity: 0.3; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.2); }
+    }
+
+    /* ─── PHILOSOPHY ──────────────────────────── */
+    .philosophy {
+      border-top: 1px solid var(--ln);
+      display: grid;
+      grid-template-columns: 1fr 2.4fr;
+      align-items: center;
+      gap: 0;
+    }
+
+    .phil-side {
+      padding: 5rem 3rem;
+      border-right: 1px solid var(--ln);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 1.5rem;
+    }
+
+    .phil-index {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.18em;
+      color: var(--mid);
+    }
+
+    .phil-label-vert {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-size: 0.62rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--mid);
+    }
+
+    .phil-main {
+      padding: 5rem 4rem;
+    }
+
+    .phil-ja {
+      font-family: var(--serif);
+      font-size: clamp(1.6rem, 3.5vw, 3rem);
+      line-height: 1.55;
+      letter-spacing: 0.12em;
+      color: var(--ink);
+      margin-bottom: 2rem;
+    }
+
+    .phil-th {
+      font-size: 0.82rem;
+      line-height: 2.2;
+      color: var(--mid);
+      max-width: 38ch;
+      border-left: 2px solid var(--wood);
+      padding-left: 1.25rem;
+    }
+
+    /* ─── OFFERINGS ──────────────────────────── */
+    .offerings-wrap {
+      border-top: 1px solid var(--ln);
+    }
+
+    .offerings-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 1.8rem 3rem;
+      border-bottom: 1px solid var(--ln);
+    }
+
+    .offerings-title {
+      font-family: var(--serif);
+      font-size: 1rem;
+      letter-spacing: 0.16em;
+    }
+
+    .offerings-sub {
+      font-size: 0.65rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--mid);
+    }
+
+    .offerings-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .offer-cell {
+      padding: 3rem 2.5rem;
+      border-right: 1px solid var(--ln);
+    }
+
+    .offer-cell:last-child { border-right: none; }
+
+    .offer-num {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.15em;
+      color: var(--mid);
+      margin-bottom: 1.8rem;
+    }
+
+    .offer-img {
+      width: 100%;
+      aspect-ratio: 4/3;
+      object-fit: cover;
+      display: block;
+      margin-bottom: 1.8rem;
+    }
+
+    .offer-ja {
+      font-family: var(--serif);
+      font-size: 1.25rem;
+      letter-spacing: 0.1em;
+      margin-bottom: 0.3rem;
+    }
+
+    .offer-th {
+      font-size: 0.75rem;
+      color: var(--mid);
+      letter-spacing: 0.06em;
+      margin-bottom: 1rem;
+    }
+
+    .offer-desc {
+      font-size: 0.78rem;
+      line-height: 1.95;
+      color: var(--mid);
+    }
+
+    /* ─── SPREAD ──────────────────────────────── */
+    .spread {
+      border-top: 1px solid var(--ln);
+      display: grid;
+      grid-template-columns: 60fr 40fr;
+      min-height: 62vh;
+    }
+
+    .spread-img { overflow: hidden; }
+    .spread-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 6s ease;
+    }
+    .spread-img:hover img { transform: scale(1.04); }
+
+    .spread-copy {
+      padding: 5rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-left: 1px solid var(--ln);
+      background: var(--paper);
+    }
+
+    .spread-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--mid);
+    }
+
+    .spread-quote {
+      font-family: var(--serif);
+      font-size: clamp(1.4rem, 2.8vw, 2.1rem);
+      line-height: 1.55;
+      letter-spacing: 0.04em;
+    }
+
+    .spread-body {
+      font-size: 0.8rem;
+      line-height: 2;
+      color: var(--mid);
+    }
+
+    /* ─── MENU ────────────────────────────────── */
+    .menu-wrap {
+      border-top: 1px solid var(--ln);
+      padding: 5rem 3rem;
+    }
+
+    .menu-header {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 3rem;
+      margin-bottom: 4rem;
+      padding-bottom: 2.5rem;
+      border-bottom: 1px solid var(--ln);
+      align-items: end;
+    }
+
+    .menu-title-ja {
+      font-family: var(--serif);
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      line-height: 1;
+      letter-spacing: 0.08em;
+    }
+
+    .menu-intro {
+      font-size: 0.8rem;
+      line-height: 2.1;
+      color: var(--mid);
+    }
+
+    .menu-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+
+    .menu-col {
+      padding: 0;
+    }
+
+    .menu-col:first-child {
+      padding-right: 4rem;
+      border-right: 1px solid var(--ln);
+    }
+
+    .menu-col:last-child { padding-left: 4rem; }
+
+    .menu-cat {
+      margin-bottom: 3rem;
+    }
+
+    .menu-cat-head {
+      display: flex;
+      align-items: baseline;
+      gap: 0.8rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--ln);
+      margin-bottom: 0;
+    }
+
+    .cat-ja {
+      font-family: var(--serif);
+      font-size: 1.05rem;
+      letter-spacing: 0.1em;
+    }
+
+    .cat-th {
+      font-size: 0.68rem;
+      color: var(--mid);
+      letter-spacing: 0.06em;
+    }
+
+    .menu-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 0.85rem 0;
+      border-bottom: 1px solid var(--ln);
+    }
+
+    .menu-row:last-child { border-bottom: none; }
+
+    .row-info {}
+
+    .row-name {
+      font-size: 0.84rem;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: baseline;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .row-name-ja {
+      font-family: var(--serif);
+      font-size: 0.8rem;
+      color: var(--mid);
+    }
+
+    .row-sub {
+      font-size: 0.7rem;
+      color: var(--mid);
+      margin-top: 0.18rem;
+      letter-spacing: 0.02em;
+    }
+
+    .row-price {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--ink);
+      white-space: nowrap;
+      margin-left: 1rem;
+    }
+
+    /* ─── VISIT ───────────────────────────────── */
+    .visit {
+      border-top: 1px solid var(--ln);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .visit-img {
+      overflow: hidden;
+      max-height: 55vh;
+    }
+
+    .visit-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 6s ease;
+    }
+
+    .visit-img:hover img { transform: scale(1.04); }
+
+    .visit-info {
+      padding: 5rem 4rem;
+      border-left: 1px solid var(--ln);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3.5rem;
+      background: var(--paper);
+    }
+
+    .info-block {}
+
+    .info-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--wood);
+      margin-bottom: 0.75rem;
+    }
+
+    .info-text {
+      font-size: 0.86rem;
+      line-height: 2;
+    }
+
+    .info-mono {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--mid);
+      letter-spacing: 0.05em;
+      margin-top: 0.3rem;
+    }
+
+    /* ─── FOOTER ──────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--ln);
+      padding: 1.8rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--paper);
+    }
+
+    .footer-brand {
+      font-family: var(--serif);
+      font-size: 0.9rem;
+      letter-spacing: 0.1em;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .footer-dot {
+      width: 4px;
+      height: 4px;
+      background: var(--wood);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .footer-sub {
+      font-family: var(--sans);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      color: var(--mid);
+    }
+
+    .footer-copy {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      color: var(--mid);
+      letter-spacing: 0.12em;
+    }
+
+    /* ─── REVEAL ──────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 0.75s ease, transform 0.75s ease;
+    }
+
+    .reveal.in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── RESPONSIVE ──────────────────────────── */
+    @media (max-width: 900px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+
+      .hero { grid-template-columns: 1fr; min-height: auto; }
+      .hero-left {
+        padding: 5.5rem 1.5rem 2.5rem;
+        border-right: none;
+        border-bottom: 1px solid var(--ln);
+      }
+      .hero-right { height: 52vw; min-height: 260px; }
+
+      .philosophy { grid-template-columns: 1fr; }
+      .phil-side {
+        flex-direction: row;
+        align-items: center;
+        padding: 2rem 1.5rem;
+        border-right: none;
+        border-bottom: 1px solid var(--ln);
+      }
+      .phil-label-vert { writing-mode: horizontal-tb; }
+      .phil-main { padding: 3rem 1.5rem; }
+
+      .offerings-head { padding: 1.5rem; }
+      .offerings-grid { grid-template-columns: 1fr; }
+      .offer-cell {
+        border-right: none;
+        border-bottom: 1px solid var(--ln);
+        padding: 2.5rem 1.5rem;
+      }
+      .offer-cell:last-child { border-bottom: none; }
+
+      .spread { grid-template-columns: 1fr; }
+      .spread-img { height: 50vw; min-height: 200px; }
+      .spread-copy { padding: 3rem 1.5rem; border-left: none; border-top: 1px solid var(--ln); }
+
+      .menu-wrap { padding: 4rem 1.5rem; }
+      .menu-header { grid-template-columns: 1fr; gap: 1rem; }
+      .menu-cols { grid-template-columns: 1fr; }
+      .menu-col:first-child { padding-right: 0; border-right: none; border-bottom: 1px solid var(--ln); padding-bottom: 2rem; margin-bottom: 2rem; }
+      .menu-col:last-child { padding-left: 0; }
+
+      .visit { grid-template-columns: 1fr; }
+      .visit-img { max-height: 45vw; min-height: 200px; }
+      .visit-info { padding: 3rem 1.5rem; border-left: none; border-top: 1px solid var(--ln); }
+
+      footer { padding: 1.5rem; flex-direction: column; gap: 0.75rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-brand">
+      <span class="nav-kanji">喫茶</span>
+      <span class="nav-sep">/</span>
+      <span class="nav-roman">Kissa</span>
+    </div>
+    <div class="nav-links">
+      <a href="#offerings">เครื่องดื่ม</a>
+      <a href="#menu">เมนู</a>
+      <a href="#visit">หาเรา</a>
+    </div>
+    <div class="nav-time">08:00 — 18:00</div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-left">
+      <div class="hero-eyebrow">No. 001 &nbsp;—&nbsp; กาแฟมินิมอลญี่ปุ่น</div>
+      <div class="hero-core">
+        <h1 class="hero-kanji">喫<br>茶</h1>
+        <div class="hero-rule"></div>
+        <p class="hero-stanza">
+          ความเงียบ<br>
+          ความสะอาด<br>
+          กาแฟหนึ่งแก้ว
+        </p>
+      </div>
+      <div class="hero-footer">
+        <p class="hero-footer-text">
+          ร้านกาแฟมินิมอลสไตล์ญี่ปุ่น<br>
+          สีขาว &nbsp;·&nbsp; ไม้อ่อน &nbsp;·&nbsp; พื้นที่ที่หายใจได้
+        </p>
+      </div>
+    </div>
+    <div class="hero-right">
+      <img
+        src="https://picsum.photos/seed/white-coffee-ceramic/900/1100"
+        alt="กาแฟ"
+        loading="eager"
+      >
+      <div class="hero-tag">
+        <span>Single Origin — Pour Over</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHILOSOPHY -->
+  <div class="philosophy reveal">
+    <div class="phil-side">
+      <span class="phil-index">— 哲学</span>
+      <span class="phil-label-vert">Philosophy</span>
+    </div>
+    <div class="phil-main">
+      <p class="phil-ja">
+        一杯のコーヒーに<br>
+        宇宙を見る
+      </p>
+      <p class="phil-th">
+        ในกาแฟหนึ่งแก้ว เราเห็นจักรวาล<br>
+        ความเรียบง่ายคือความลึก &nbsp;— ความนิ่งคือพลัง
+      </p>
+    </div>
+  </div>
+
+  <!-- OFFERINGS -->
+  <div class="offerings-wrap" id="offerings">
+    <div class="offerings-head">
+      <h2 class="offerings-title">珈琲 &nbsp;·&nbsp; เครื่องดื่มคัดสรร</h2>
+      <span class="offerings-sub">Curated Selection</span>
+    </div>
+    <div class="offerings-grid">
+
+      <div class="offer-cell reveal">
+        <div class="offer-num">— 01</div>
+        <img class="offer-img"
+          src="https://picsum.photos/seed/espresso-dark-minimal/500/375"
+          alt="เอสเพรสโซ">
+        <p class="offer-ja">エスプレッソ</p>
+        <p class="offer-th">เอสเพรสโซ</p>
+        <p class="offer-desc">
+          เมล็ดกาแฟคัดสรรจากแหล่งเดียว<br>
+          บดสดทุกแก้ว ดึงออกด้วยความละเอียด
+        </p>
+      </div>
+
+      <div class="offer-cell reveal">
+        <div class="offer-num">— 02</div>
+        <img class="offer-img"
+          src="https://picsum.photos/seed/pour-over-light-wood/500/375"
+          alt="ดริปกาแฟ">
+        <p class="offer-ja">ハンドドリップ</p>
+        <p class="offer-th">ดริปกาแฟ</p>
+        <p class="offer-desc">
+          หยดทีละหยด อย่างช้าๆ<br>
+          ความเงียบในถ้วยของคุณ
+        </p>
+      </div>
+
+      <div class="offer-cell reveal">
+        <div class="offer-num">— 03</div>
+        <img class="offer-img"
+          src="https://picsum.photos/seed/matcha-bowl-zen/500/375"
+          alt="มัทฉะลาเต้">
+        <p class="offer-ja">抹茶ラテ</p>
+        <p class="offer-th">มัทฉะลาเต้</p>
+        <p class="offer-desc">
+          มัทฉะเกรดพิธีชงชาจากเกียวโต<br>
+          ผสมนมอุ่นด้วยมือ
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- EDITORIAL SPREAD -->
+  <div class="spread reveal">
+    <div class="spread-img">
+      <img
+        src="https://picsum.photos/seed/minimal-cafe-interior/1000/700"
+        alt="ภายในร้าน">
+    </div>
+    <div class="spread-copy">
+      <p class="spread-label">空間 &nbsp;— Space</p>
+      <p class="spread-quote">
+        "พื้นที่ที่ออกแบบ<br>
+        เพื่อให้คุณ<br>
+        หายใจได้"
+      </p>
+      <p class="spread-body">
+        ทุกองค์ประกอบในร้านถูกคัดสรรมา<br>
+        ด้วยความตั้งใจ — ไม้อ่อน สีขาว แสงธรรมชาติ<br>
+        เพื่อสร้างบรรยากาศที่จิตใจได้พักผ่อน
+      </p>
+    </div>
+  </div>
+
+  <!-- MENU -->
+  <div class="menu-wrap" id="menu">
+    <div class="menu-header">
+      <h2 class="menu-title-ja">メニュー</h2>
+      <p class="menu-intro">
+        เมนูของเราเปลี่ยนตามฤดูกาล<br>
+        เราเลือกใช้วัตถุดิบที่ดีที่สุดในแต่ละช่วงเวลา<br>
+        เพื่อให้ทุกแก้วมีความหมาย
+      </p>
+    </div>
+
+    <div class="menu-cols">
+      <div class="menu-col">
+
+        <div class="menu-cat">
+          <div class="menu-cat-head">
+            <span class="cat-ja">ホット</span>
+            <span class="cat-th">เครื่องดื่มร้อน</span>
+          </div>
+          <div class="menu-row">
+            <div class="row-info">
+              <div class="row-name">Espresso <span class="row-name-ja">エスプレッソ</span></div>
+              <div class="row-sub">Single Origin — Ethiopia Yirgacheffe</div>
+            </div>
+            <span class="row-price">70฿</span>
+          </div>
+          <div class="menu-row">
+            <div class="row-info">
+              <div class="row-name">Americano <span class="row-name-ja">アメリカーノ</span></div>
+              <div class="row-sub">Espresso + Hot Water</div>
+            </div>
+            <span class="row-price">80฿</span>
+          </div>
+          <div class="menu-row">
+            <div class="row-info">
+              <div class="row-name">Flat White <span class="row-name-ja">フラットホワイト</span></div>
+              <div class="row-sub">Double Ristretto + Micro-foam</div>
+            </div>
+            <span class="row-price">95฿</span>
+          </div>
+          <div class="menu-row">
+            <div class="row-info">
+              <div class="row-name">Matcha Latte <span class="row-name-ja">抹茶ラテ</span></div>
+              <div class="row-sub">Ceremonial Grade — Kyoto</div>
+            </div>
+            <span class="row-price">110฿</span>
+          </div>
+        </div>
+
+        <div class="menu-cat">
+          <div class="menu-cat-head">
+            <span class="cat-ja">ドリップ</span>
+            <span class="cat-th">ดริปกาแฟ</span>
+          </div>
+          <div class="menu-row">
+            <div class="row-info">
+              <div class="row-name">Pour Over <span class="row-name-ja">ハンドドリップ</span></div>
+              <div class="row-sub">V60 — Seasonal Single Origin</div>
+            </div>
+            <span class="row-price">120฿</span>
+          </div>
+          <div class="menu-row">
+            <div class="row-info">
+              <div class="row-name">Syphon <span class="row-name-ja">サイフォン</span></div>
+              <div class="row-sub">Vacuum Pot — Clean &amp; Bright</div>
+            </div>
+            <span class="row-price">140฿</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="menu-col">
+
+        <div class="menu-cat">
+          <div class="menu-cat-head">
+            <span class="cat-ja">コールド</span>
+            <span class="cat-th">เครื่องดื่มเย็น</span>
+          </div>
+          <div class="menu-row">
+            <div class="row-info">
+              <div class="row-name">Cold Brew <span class="row-name-ja">コールドブリュー</span></div>
+              <div class="row-sub">12-hour Steep — Brazil Natural</div>
+            </div>
+            <span class="row-price">90฿</span>
+          </div>
+          <div class="menu-row">
+            <div class="row-info">
+              <div class="row-name">Iced Latte <span class="row-name-ja">アイスラテ</span></div>
+              <div class="row-sub">Espresso + Fresh Milk + Ice</div>
+            </div>
+            <span class="row-price">90฿</span>
+          </div>
+          <div class="menu-row">
+            <div class="row-info">
+              <div class="row-name">Iced Matcha <span class="row-name-ja">アイス抹茶</span></div>
+              <div class="row-sub">Ceremonial Matcha + Oat Milk</div>
+            </div>
+            <span class="row-price">115฿</span>
+          </div>
+          <div class="menu-row">
+            <div class="row-info">
+              <div class="row-name">Hojicha Latte <span class="row-name-ja">ほうじ茶ラテ</span></div>
+              <div class="row-sub">Roasted Green Tea + Milk</div>
+            </div>
+            <span class="row-price">105฿</span>
+          </div>
+        </div>
+
+        <div class="menu-cat">
+          <div class="menu-cat-head">
+            <span class="cat-ja">食べ物</span>
+            <span class="cat-th">อาหาร</span>
+          </div>
+          <div class="menu-row">
+            <div class="row-info">
+              <div class="row-name">Shokupan Toast <span class="row-name-ja">食パントースト</span></div>
+              <div class="row-sub">Thick Cut + Butter + Honey</div>
+            </div>
+            <span class="row-price">65฿</span>
+          </div>
+          <div class="menu-row">
+            <div class="row-info">
+              <div class="row-name">Warabi Mochi <span class="row-name-ja">わらびもち</span></div>
+              <div class="row-sub">Bracken Starch + Kinako + Kuromitsu</div>
+            </div>
+            <span class="row-price">85฿</span>
+          </div>
+          <div class="menu-row">
+            <div class="row-info">
+              <div class="row-name">Nama Chocolate <span class="row-name-ja">生チョコ</span></div>
+              <div class="row-sub">Rich Ganache — Seasonal Flavor</div>
+            </div>
+            <span class="row-price">95฿</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- VISIT -->
+  <div class="visit reveal" id="visit">
+    <div class="visit-img">
+      <img
+        src="https://picsum.photos/seed/japanese-wood-warm/800/600"
+        alt="ที่ตั้งร้าน">
+    </div>
+    <div class="visit-info">
+      <div class="info-block">
+        <p class="info-label">ที่อยู่</p>
+        <p class="info-text">ซอยสุขุมวิท 31<br>เขตวัฒนา กรุงเทพ 10110</p>
+        <p class="info-mono">13°44′N &nbsp;100°34′E</p>
+      </div>
+      <div class="info-block">
+        <p class="info-label">เวลาทำการ</p>
+        <p class="info-text">
+          จันทร์ — ศุกร์ &nbsp; 08:00–18:00<br>
+          เสาร์ — อาทิตย์ &nbsp; 09:00–19:00
+        </p>
+      </div>
+      <div class="info-block">
+        <p class="info-label">ติดต่อ</p>
+        <p class="info-mono">
+          @kissacafe.bkk<br>
+          hello@kissa.co.th
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-brand">
+      <span>喫茶 Kissa</span>
+      <div class="footer-dot"></div>
+      <span class="footer-sub">กาแฟมินิมอลญี่ปุ่น</span>
+    </div>
+    <p class="footer-copy">© 2024 — Kissa Café Bangkok</p>
+  </footer>
+
+  <script>
+    // Scroll-reveal
+    const io = new IntersectionObserver(
+      entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in'); }),
+      { threshold: 0.08, rootMargin: '0px 0px -48px 0px' }
+    );
+    document.querySelectorAll('.reveal').forEach((el, i) => {
+      // stagger siblings inside grids
+      if (el.closest('.offerings-grid')) el.style.transitionDelay = (el.closest('.offerings-grid').querySelectorAll('.reveal')[0] === el ? 0 : Array.from(el.closest('.offerings-grid').querySelectorAll('.reveal')).indexOf(el) * 0.13) + 's';
+      io.observe(el);
+    });
+
+    // Nav background on scroll
+    const nav = document.querySelector('nav');
+    window.addEventListener('scroll', () => {
+      nav.style.background = window.scrollY > 40
+        ? 'rgba(245,241,234,0.97)'
+        : 'rgba(245,241,234,0.93)';
+    }, { passive: true });
+  </script>
+
+</body>
+</html>
